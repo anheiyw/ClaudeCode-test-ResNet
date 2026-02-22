@@ -1,0 +1,95 @@
+# ResNet Training Configuration
+# This file contains default hyperparameters for training ResNet models
+
+# Model Configuration
+model:
+  name: "resnet50"              # Model architecture: resnet18, resnet34, resnet50, resnet101, resnet152
+  num_classes: 10               # Number of output classes
+  pretrained: false             # Use ImageNet pretrained weights
+  pretrained_path: null         # Custom pretrained weights path
+
+# Dataset Configuration
+dataset:
+  name: "cifar10"               # Dataset: cifar10, cifar100, imagenet
+  data_dir: "./data"            # Root directory for datasets
+  batch_size: 128               # Training batch size
+  val_batch_size: 256           # Validation batch size (optional, defaults to batch_size)
+  num_workers: 4                # Number of data loading workers
+  pin_memory: true              # Pin memory for faster GPU transfer
+  augmentation: true            # Enable data augmentation
+
+# Training Configuration
+training:
+  epochs: 100                   # Number of training epochs
+  start_epoch: 1                # Starting epoch (for resuming)
+
+  # Optimizer settings
+  optimizer: "sgd"              # Optimizer: sgd, adam, adamw
+  lr: 0.1                       # Initial learning rate
+  momentum: 0.9                 # Momentum factor (SGD)
+  weight_decay: 0.0001          # L2 regularization
+  nesterov: true                # Nesterov momentum (SGD)
+
+  # Learning rate scheduler
+  scheduler: "cosine"           # Scheduler: step, multistep, cosine, exponential, onecycle
+  warmup_epochs: 5              # Number of warmup epochs
+  min_lr: 0.0                   # Minimum learning rate (for cosine annealing)
+
+  # Scheduler-specific settings
+  step_size: 30                 # Step size for StepLR
+  gamma: 0.1                    # Decay factor for StepLR/MultiStepLR
+  milestones: [30, 60, 90]      # Milestones for MultiStepLR
+
+  # Regularization
+  label_smoothing: 0.0          # Label smoothing
+  mixup_alpha: 0.0              # Mixup augmentation (0 to disable)
+  cutout: false                 # Cutout augmentation
+  grad_clip: null               # Gradient clipping (null to disable)
+
+# Checkpoint Configuration
+checkpoint:
+  save_dir: "./outputs/checkpoints"
+  save_frequency: 10            # Save checkpoint every N epochs
+  save_best_only: false         # Only save best model
+  keep_last_n: 5                # Keep only last N checkpoints
+  resume_from: null             # Path to checkpoint for resuming
+
+# Logging Configuration
+logging:
+  log_dir: "./outputs/logs"
+  experiment_name: null         # Auto-generated if null
+  print_freq: 100               # Print frequency (batches)
+  tensorboard: true             # Enable TensorBoard logging
+
+# Hardware Configuration
+hardware:
+  device: "cuda"                # Device: cuda, cpu, mps
+  mixed_precision: false        # Use automatic mixed precision (AMP)
+  compile_model: true           # Use torch.compile() (PyTorch 2.x+)
+
+# Random Seed
+seed: 42                        # Random seed for reproducibility
+
+# Dataset-specific presets
+presets:
+  cifar10:
+    epochs: 100
+    batch_size: 128
+    lr: 0.1
+    scheduler: "cosine"
+    weight_decay: 0.0005
+
+  cifar100:
+    epochs: 100
+    batch_size: 128
+    lr: 0.1
+    scheduler: "cosine"
+    weight_decay: 0.0005
+
+  imagenet:
+    epochs: 90
+    batch_size: 256
+    lr: 0.1
+    scheduler: "step"
+    milestones: [30, 60, 80]
+    weight_decay: 0.0001
